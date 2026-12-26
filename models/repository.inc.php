@@ -8,6 +8,7 @@ abstract class Repository
     public function __construct()
     {
         $this->db = new SQLite3(DB_PATH);
+        $this->db->busyTimeout(5000); // the cron and the web may write at the same time
     }
 
     public function __destruct()
@@ -34,6 +35,20 @@ abstract class Repository
         }
         if ($bindCb) $bindCb($stmt);
         return $stmt->execute();
+    }
+
+    /* Either everything inside $cb is saved, or nothing */
+    protected function transaction(callable $cb): void
+    {
+        $this->db->enableExceptions(true);
+        $this->db->exec('BEGIN IMMEDIATE');
+        try {
+            $cb();
+            $this->db->exec('COMMIT');
+        } catch (Throwable $e) {
+            $this->db->exec('ROLLBACK');
+            throw $e;
+        }
     }
 
     protected function fetchAll(SQLite3Result | false $res, callable $mapCb): array

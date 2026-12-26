@@ -49,9 +49,15 @@ class MovementController extends Controller {
             $mov = new MovementRepository()->getById((int) $_GET['id']);
             if (!$mov) $this->fail(404, 'Movement not found');
         } else {
-            $accRepo = new AccountRepository();
             $mov = new Movement();
             $mov->date = new DateTimeImmutable('today');
+        }
+        $this->renderForm($mov);
+    }
+
+    protected function renderForm(Movement $mov) {
+        if (!$mov->id) {
+            $accRepo = new AccountRepository();
             $mov->source = $accRepo->getById((int) ($_GET['account'] ?? 0)) ?? $accRepo->getAll()[0] ?? null;
             $mov->target = $accRepo->getById((int) ($_GET['expense'] ?? 0));
         }
@@ -73,12 +79,24 @@ class MovementController extends Controller {
             if (!$mov) $this->fail(404, 'Movement not found');
         }
 
+        $this->readFields($mov);
+        $mov->date = Calendar::parseDate($_POST['date'] ?? '') ?? $this->fail(400, 'Invalid date');
+
+        $repo->save($mov);
+        $this->goBack();
+    }
+
+    public function delete() {
+        new MovementRepository()->delete((int) ($_POST['id'] ?? 0));
+        $this->goBack();
+    }
+
+    protected function readFields(Movement $mov) {
         $value = filter_var($_POST['value'] ?? '', FILTER_VALIDATE_FLOAT, ['options' => ['min_range' => 0.01, 'max_range' => 1e12]]);
         if ($value === false) $this->fail(400, 'Invalid amount');
 
         $accRepo = new AccountRepository();
         $mov->value = round($value, 2);
-        $mov->date = Calendar::parseDate($_POST['date'] ?? '') ?? $this->fail(400, 'Invalid date');
         $mov->strategy = Strategy::tryFrom($_POST['strategy'] ?? '') ?? $this->fail(400, 'Invalid strategy');
         $mov->source = $accRepo->getById((int) ($_POST['source'] ?? 0)) ?? $this->fail(400, 'Select the source account');
         $mov->target = $accRepo->getById((int) ($_POST['target'] ?? 0)) ?? $this->fail(400, 'Select the target account');
@@ -87,8 +105,5 @@ class MovementController extends Controller {
 
         $tagIds = array_map(fn($tag) => $tag->id, new TagRepository()->getAll());
         $mov->tagIds = array_values(array_intersect($tagIds, (array) ($_POST['tags'] ?? [])));
-
-        $repo->save($mov);
-        $this->goBack();
     }
 }
