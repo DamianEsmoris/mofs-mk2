@@ -1,0 +1,7 @@
+RewriteEngine On
+
+# Everything goes through index.php, except the static files under assets/
+RewriteRule ^(?!assets/) index.php [END]
+
+# Without this, PHP-FPM doesn't receive the user and password of /register
+CGIPassAuth On
