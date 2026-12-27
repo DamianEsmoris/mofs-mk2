@@ -80,6 +80,36 @@ main :is(button, input, [type=submit]) {
     font-size: 0.75rem;
 }
 
+main .search {
+    display: flex;
+    margin: 0.5rem 0;
+}
+
+main .search > * {
+    margin: 0;
+}
+
+main .search button {
+    width: auto;
+}
+
+main .account-list .row {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    padding: 0.25rem 0;
+    border: 0;
+    background: none;
+    color: var(--text);
+    text-align: left;
+}
+
+main .account-list .row:hover {
+    background: var(--mu-muted-border-color);
+}
+
 .account-list form {
     margin: 0;
 }

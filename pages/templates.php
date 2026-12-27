@@ -12,6 +12,7 @@ $triggered = $tplRepo->getTriggeredIds(new DateTimeImmutable('today'));
     <link rel="stylesheet" href="/assets/app.css"/>
     <script src="/assets/htmx.js"></script>
     <script src="/assets/preferences.js"></script>
+    <script src="/assets/shortcuts.js"></script>
 </head>
 <body>
     <!-- The accounts are in the local storage, so every request from here sends them -->

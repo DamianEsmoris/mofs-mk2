@@ -67,7 +67,7 @@ class MovementController extends Controller {
             new AccountRepository()->getAll(true),
             fn($a) => !$a->disabled_at || ($mov->id && in_array($a->id, [$mov->source->id, $mov->target->id]))
         );
-        $tags = new TagRepository()->getAll();
+        $tags = $this->tagsFor($mov);
         include "components/movement-form.php";
     }
 
@@ -84,6 +84,14 @@ class MovementController extends Controller {
 
         $repo->save($mov);
         $this->goBack();
+    }
+
+    /* Disabled tags can't be chosen, unless the movement already has them */
+    private function tagsFor(Movement $mov): array {
+        return array_filter(
+            new TagRepository()->getAll(true),
+            fn($tag) => !$tag->disabled_at || in_array($tag->id, $mov->tagIds)
+        );
     }
 
     public function delete() {
@@ -103,7 +111,7 @@ class MovementController extends Controller {
         if ($mov->source->id === $mov->target->id) $this->fail(400, 'The accounts must be different');
         $mov->description = trim($_POST['description'] ?? '');
 
-        $tagIds = array_map(fn($tag) => $tag->id, new TagRepository()->getAll());
+        $tagIds = array_map(fn($tag) => $tag->id, $this->tagsFor($mov));
         $mov->tagIds = array_values(array_intersect($tagIds, (array) ($_POST['tags'] ?? [])));
     }
 }

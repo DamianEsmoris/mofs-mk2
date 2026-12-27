@@ -70,6 +70,35 @@ class MovementRepository extends Repository
         return $this->parseMovement($stmt->execute()->fetchArray());
     }
 
+    // instr instead of LIKE, so % and _ are searched as they are
+    private const string SEARCH = "instr(lower(coalesce(description, '')), lower(:search)) > 0";
+
+    /* How many have $search in their description */
+    public function count(string $search = ''): int
+    {
+        $qb = new QueryBuilder()
+            ->select('COUNT(*)')
+            ->from('movement')
+            ->where(self::SEARCH);
+
+        $stmt = $this->db->prepare($qb->sql());
+        $stmt->bindValue(':search', $search, SQLITE3_TEXT);
+        return $stmt->execute()->fetchArray()[0];
+    }
+
+    /* The newest first. $page starts at 0 */
+    public function getPage(int $page, int $pageSize, string $search = ''): array
+    {
+        // QueryBuilder has no orderBy, so it goes in the condition
+        $qb = new QueryBuilder()
+            ->select('*')
+            ->from('movement')
+            ->where(self::SEARCH . ' ORDER BY id DESC');
+
+        $bind = fn($stmt) => $stmt->bindValue(':search', $search, SQLITE3_TEXT);
+        return $this->fetchAll($this->paginate($qb, $page, $pageSize, $bind), [$this, 'parseMovement']);
+    }
+
     /* Movements in or out of the account in the month of $date, in order of creation */
     public function getByMonth(Account $acc, DateTimeImmutable $date): array
     {

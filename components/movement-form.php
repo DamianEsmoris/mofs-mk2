@@ -71,7 +71,7 @@
     <?endif ?>
     <div class="actions">
         <button type="button" class="outline secondary" onclick="this.closest('dialog').close()">cancel</button>
-        <input type="submit" value="save"/>
+        <input type="submit" value="save" aria-keyshortcuts="Control+Enter"/>
         <?if ($mov->id): ?>
             <? /* After save, because Enter uses the first submit button. The CSS puts it on the left */ ?>
             <button type="submit" class="outline delete" formaction="/<?= $entity ?>/delete" formnovalidate onclick="return confirm('Delete this <?= $entity ?>?')">delete</button>
